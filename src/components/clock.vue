@@ -53,7 +53,7 @@ export interface PropsType {
   width?: string | number
   height?: string | number // 默认 400px
   adaptive?: boolean //自适应
-  timezone?: string //时区
+  timezone?: string | number //时区
   time?: Time //时间配置
   border?: Border //边界
   background?: Bg // 背景
@@ -242,12 +242,21 @@ function drawAsResize() {
   })
   elObserver.observe($el.value);
 }
+// 只遍历绘图尺寸及其配置分组，时区和时间戳不随表盘缩放。
+const adaptiveKeys = new Set([
+  'width', 'height', 'border', 'lineWidth',
+  'dial', 'distance', 'maxLength', 'minLength', 'maxWidth', 'minWidth',
+  'number', 'fontSize', 'radius',
+  'needle', 'hour', 'minute', 'second', 'length', 'longOut'
+]);
+
 //自适应参数设置
 function setNumberValue(obj: { [x: string]: any; }, oldObj: { [x: string]: any; }, newW: number, oldW: number, level: number = 0) {
   if (!drawOption.value.adaptive) {
     return;
   }
   for (let key in obj) {
+    if (!adaptiveKeys.has(key)) continue;
     let newVal = obj[key];
     let oldVal = oldObj[key];
     let magnification = newW / oldW < 1 ? newW / oldW : 1;
